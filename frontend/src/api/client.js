@@ -12,7 +12,17 @@ export async function api(path, options = {}) {
     ...rest,
   });
 
-  const data = response.status === 204 ? null : await response.json();
+  const responseText = await response.text();
+
+  let data = null;
+
+  if (responseText) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error("The server returned an invalid response.");
+    }
+  }
 
   if (!response.ok) {
     throw new Error(data?.message || "Something went wrong. Please try again.");
