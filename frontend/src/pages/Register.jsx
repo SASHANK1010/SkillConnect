@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AuthCard from "../components/auth/AuthCard";
 import Alert from "../components/ui/Alert";
 import Button from "../components/ui/Button";
 import Input from "../components/ui/Input";
 import PasswordInput from "../components/ui/PasswordInput";
+import useAuth from "../hooks/useAuth";
 import { validateRegister } from "../utils/validators";
 
 export default function Register() {
@@ -12,6 +13,8 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
   function handleChange(event) {
     const value = event.target.type === "checkbox" ? event.target.checked : event.target.value;
@@ -27,15 +30,8 @@ export default function Register() {
 
     setLoading(true);
     try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: form.name, email: form.email, password: form.password }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Unable to create account");
-      setMessage("Registration successful. You can now log in.");
-      setForm({ name: "", email: "", password: "", confirmPassword: "", acceptedTerms: false });
+      await register({ name: form.name, email: form.email, password: form.password });
+      navigate("/login", { replace: true, state: { registered: true } });
     } catch (error) {
       setMessage(error.message);
     } finally {
@@ -50,7 +46,7 @@ export default function Register() {
       footer={<><span>Already have an account? </span><Link to="/login" className="font-semibold text-brand-700">Log in</Link></>}
     >
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <Alert type={message.startsWith("Registration") ? "success" : "error"}>{message}</Alert>
+        <Alert type="error">{message}</Alert>
         <Input id="name" name="name" label="Full name" placeholder="Your name" autoComplete="name" value={form.name} onChange={handleChange} error={errors.name} />
         <Input id="email" name="email" type="email" label="Email" placeholder="you@example.com" autoComplete="email" value={form.email} onChange={handleChange} error={errors.email} />
         <PasswordInput id="password" name="password" label="Password" autoComplete="new-password" value={form.password} onChange={handleChange} error={errors.password} />
