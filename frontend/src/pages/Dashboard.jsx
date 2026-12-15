@@ -25,7 +25,7 @@ const categories = [
   { icon: "▣", name: "Business", count: "184", tone: "pink" },
 ];
 
-function AdminDashboard({ user, onLogout, error }) {
+function AdminDashboard({ user, onLogout, onNavigateStudents, error }) {
   const [activeItem, setActiveItem] = useState("Dashboard");
   const menu = [
     ["▦", "Dashboard"], ["♧", "Users"], ["▱", "Requests"], ["▦", "Sessions"],
@@ -39,11 +39,25 @@ function AdminDashboard({ user, onLogout, error }) {
         <div className="sc-admin-brand">Skill <span>Connect</span></div>
         <nav className="sc-admin-nav" aria-label="Admin navigation">
           {menu.map(([icon, label]) => (
-            <button key={label} type="button" className={activeItem === label ? "active" : ""} onClick={() => setActiveItem(label)}>
-              <span className="sc-nav-icon">{icon}</span>{label}
+            <button
+              key={label}
+              type="button"
+              className={activeItem === label ? "active" : ""}
+              onClick={() => setActiveItem(label)}
+            >
+              <span className="sc-nav-icon">{icon}</span>
+              {label}
             </button>
           ))}
-        </nav>
+
+  <button
+    type="button"
+    onClick={onNavigateStudents}
+  >
+    <span className="sc-nav-icon">♙</span>
+    Student Management
+  </button>
+</nav>
         <div className="sc-admin-sidebar-bottom">
           <button type="button" onClick={() => setActiveItem("Help & Support")} className={activeItem === "Help & Support" ? "active" : ""}><span className="sc-nav-icon">ⓘ</span>Help &amp; Support</button>
           <button type="button" onClick={onLogout}><span className="sc-nav-icon">↪</span>Log out</button>
@@ -128,7 +142,14 @@ export default function Dashboard() {
   }
 
   if (user?.role === "admin") {
-    return <AdminDashboard user={user} onLogout={handleLogout} error={error} />;
+    return (
+      <AdminDashboard
+        user={user}
+        onLogout={handleLogout}
+        onNavigateStudents={() => navigate("/students")}
+        error={error}
+      />
+  );
   }
 
   return (
