@@ -1,72 +1,142 @@
-import { generateId, students } from "../data/studentData.js";
+import {
+  getAllStudents,
+  getStudentById as findStudentById,
+  createStudent as insertStudent,
+  updateStudent as editStudent,
+  deleteStudent as removeStudent,
+} from "../models/studentModel.js";
 
-export function getStudents(req, res) {
-  const { course } = req.query;
+// Get all students
+export async function getStudents(req, res) {
+  try {
+    const { course } = req.query;
+    const students = await getAllStudents(course);
 
-  if (course) {
-    const filteredStudents = students.filter(
-      (student) => student.course.toLowerCase() === course.toLowerCase(),
-    );
-    return res.json(filteredStudents);
+    return res.status(200).json(students);
+  } catch (error) {
+    console.error("Get students error:", error);
+    return res.status(500).json({
+      message: "Failed to retrieve students",
+    });
   }
-
-  return res.json(students);
 }
 
-export function getStudentById(req, res) {
-  const id = Number(req.params.id);
-  const student = students.find((item) => item.id === id);
+// Get one student
+export async function getStudentById(req, res) {
+  try {
+    const id = Number(req.params.id);
 
-  if (!student) {
-    return res.status(404).json({ message: "Student not found" });
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Invalid student ID" });
+    }
+
+    const student = await findStudentById(id);
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    return res.status(200).json(student);
+  } catch (error) {
+    console.error("Get student error:", error);
+    return res.status(500).json({
+      message: "Failed to retrieve student",
+    });
   }
-
-  return res.json(student);
 }
 
-export function createStudent(req, res) {
-  const { name, course } = req.body;
+// Create a student
+export async function createStudent(req, res) {
+  try {
+    const { name, course } = req.body;
 
-  if (!name || !course) {
-    return res.status(400).json({ message: "Name and course are required" });
+    if (
+      typeof name !== "string" ||
+      typeof course !== "string" ||
+      !name.trim() ||
+      !course.trim()
+    ) {
+      return res.status(400).json({
+        message: "Name and course are required",
+      });
+    }
+
+    const student = await insertStudent(name.trim(), course.trim());
+
+    return res.status(201).json({
+      message: "Student created successfully",
+      student,
+    });
+  } catch (error) {
+    console.error("Create student error:", error);
+    return res.status(500).json({
+      message: "Failed to create student",
+    });
   }
-
-  const newStudent = { id: generateId(), name, course };
-  students.push(newStudent);
-
-  return res.status(201).json({
-    message: "Added student",
-    student: newStudent,
-  });
 }
 
-export function updateStudent(req, res) {
-  const id = Number(req.params.id);
-  const { name, course } = req.body;
-  const student = students.find((item) => item.id === id);
+// Update a student
+export async function updateStudent(req, res) {
+  try {
+    const id = Number(req.params.id);
+    const { name, course } = req.body;
 
-  if (!student) {
-    return res.status(404).json({ message: "Student not found" });
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Invalid student ID" });
+    }
+
+    if (
+      typeof name !== "string" ||
+      typeof course !== "string" ||
+      !name.trim() ||
+      !course.trim()
+    ) {
+      return res.status(400).json({
+        message: "Name and course are required",
+      });
+    }
+
+    const student = await editStudent(id, name.trim(), course.trim());
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    return res.status(200).json({
+      message: "Student updated successfully",
+      student,
+    });
+  } catch (error) {
+    console.error("Update student error:", error);
+    return res.status(500).json({
+      message: "Failed to update student",
+    });
   }
-
-  if (!name || !course) {
-    return res.status(400).json({ message: "Name and course are required" });
-  }
-
-  student.name = name;
-  student.course = course;
-
-  return res.json(student);
 }
 
-export function deleteStudent(req, res) {
-  const id = Number(req.params.id);
-  const index = students.findIndex((item) => item.id === id);
+// Delete a student
+export async function deleteStudent(req, res) {
+  try {
+    const id = Number(req.params.id);
 
-  if (index === -1) {
-    return res.status(404).json({ message: "Student not found" });
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Invalid student ID" });
+    }
+
+    const student = await removeStudent(id);
+
+    if (!student) {
+      return res.status(404).json({ message: "Student not found" });
+    }
+
+    return res.status(200).json({
+      message: "Student deleted successfully",
+      student,
+    });
+  } catch (error) {
+    console.error("Delete student error:", error);
+    return res.status(500).json({
+      message: "Failed to delete student",
+    });
   }
-
-  const removed = students.splice(index, 1)[0];
-  return res.json({ message: "Student deleted", student: removed });
 }
