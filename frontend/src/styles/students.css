@@ -92,6 +92,30 @@
   font-size: 18px;
   font-weight: 750;
 }
+.sc-student-search {
+  flex: 1;
+  max-width: 380px;
+  min-width: 180px;
+  min-height: 40px;
+  padding: 9px 13px;
+  border: 1px solid #dce4e9;
+  border-radius: 8px;
+  outline: none;
+  color: #263b48;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sc-student-search::placeholder {
+  color: #9aa5ad;
+}
+
+.sc-student-search:focus {
+  border-color: #0d5578;
+  box-shadow: 0 0 0 3px #0d55781a;
+}
 
 .sc-student-form {
   display: grid;
@@ -264,5 +288,14 @@
   .sc-student-form-card,
   .sc-student-table-card {
     padding: 17px;
+  }
+    .sc-student-table-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .sc-student-search {
+    width: 100%;
+    max-width: none;
   }
 }

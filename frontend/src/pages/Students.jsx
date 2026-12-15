@@ -15,6 +15,7 @@ export default function Students() {
   const { user } = useAuth();
 
   const [students, setStudents] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -24,6 +25,14 @@ export default function Students() {
 
   const canManage = ["admin", "teacher"].includes(user?.role);
   const canDelete = user?.role === "admin";
+  const filteredStudents = students.filter((student) => {
+  const search = searchTerm.toLowerCase().trim();
+
+  return (
+    student.name.toLowerCase().includes(search) ||
+    student.course.toLowerCase().includes(search)
+  );
+});
 
   async function loadStudents() {
     setLoading(true);
@@ -218,7 +227,16 @@ async function handleSubmit(event) {
         <section className="sc-student-table-card">
           <div className="sc-student-table-heading">
             <h2>Student Records</h2>
-            <button
+
+            <input
+                type="text"
+                className="sc-student-search"
+                placeholder="Search by student name or course..."
+                value={searchTerm}
+                onChange={(event) => setSearchTerm(event.target.value)}
+            />
+
+                <button   
               type="button"
               onClick={loadStudents}
               disabled={loading}
@@ -230,9 +248,11 @@ async function handleSubmit(event) {
 
           {loading ? (
             <p className="sc-student-message">Loading student records...</p>
-          ) : students.length === 0 ? (
+          ) : filteredStudents.length === 0 ? (
             <p className="sc-student-message">
-              No student records found.
+              {searchTerm
+                ? "No students match your search."
+                : "No student records found."}
             </p>
           ) : (
             <div className="sc-student-table-scroll">
@@ -248,7 +268,7 @@ async function handleSubmit(event) {
                 </thead>
 
                 <tbody>
-                  {students.map((student) => (
+                  {filteredStudents.map((student) => (
                     <tr key={student.id}>
                       <td>{student.id}</td>
                       <td>{student.name}</td>
