@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
 import TermsAndConditions from "./pages/TermsAndConditions";
+import Students from "./pages/Students";
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
         </Route>
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/students" element={<Students />} />
         </Route>
         <Route path="/terms" element={<TermsAndConditions />} />
         <Route path="*" element={<NotFound />} />
