@@ -40,3 +40,14 @@ export async function createUser(name, email, passwordHash) {
   );
   return result.rows[0];
 }
+
+// Creates the configured administrator, or promotes the matching account.
+// Existing passwords are deliberately not overwritten on email conflict.
+export async function upsertAdmin(name, email, passwordHash) {
+  await pool.query(
+    `INSERT INTO users (name, email, password_hash, role)
+     VALUES ($1, $2, $3, 'admin')
+     ON CONFLICT (email) DO UPDATE SET role = 'admin'`,
+    [name, email, passwordHash],
+  );
+}
