@@ -53,38 +53,60 @@ export default function Students() {
     setEditingId(null);
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setError("");
-    setSuccess("");
+  
+async function handleSubmit(event) {
+  event.preventDefault();
+  setError("");
+  setSuccess("");
 
-    const name = form.name.trim();
-    const course = form.course.trim();
+  const name = form.name.trim();
+  const course = form.course.trim();
 
-    if (!name || !course) {
-      setError("Please enter both student name and course.");
-      return;
-    }
-
-    setSaving(true);
-
-    try {
-      if (editingId) {
-        await updateStudent(editingId, { name, course });
-        setSuccess("Student updated successfully.");
-      } else {
-        await createStudent({ name, course });
-        setSuccess("Student created successfully.");
-      }
-
-      resetForm();
-      await loadStudents();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
+  if (!name || !course) {
+    setError("Please enter both student name and course.");
+    return;
   }
+
+  if (name.length < 2) {
+    setError("Student name must contain at least 2 characters.");
+    return;
+  }
+
+  if (!/^[a-zA-Z\s'-]+$/.test(name)) {
+    setError("Student name can only contain letters, spaces, hyphens and apostrophes.");
+    return;
+  }
+
+  if (course.length < 2) {
+    setError("Course name must contain at least 2 characters.");
+    return;
+  }
+
+  if (name.length > 100 || course.length > 100) {
+    setError("Name and course must not exceed 100 characters.");
+    return;
+  }
+
+  setSaving(true);
+
+  try {
+    if (editingId) {
+      await updateStudent(editingId, { name, course });
+      setSuccess("Student updated successfully.");
+    } else {
+      await createStudent({ name, course });
+      setSuccess("Student created successfully.");
+    }
+
+    resetForm();
+    await loadStudents();
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setSaving(false);
+  }
+}
+
 
   function startEdit(student) {
     setEditingId(student.id);
