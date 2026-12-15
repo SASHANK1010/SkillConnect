@@ -227,6 +227,9 @@ async function handleSubmit(event) {
         <section className="sc-student-table-card">
           <div className="sc-student-table-heading">
             <h2>Student Records</h2>
+            <p className="sc-student-result-count">
+                Showing {filteredStudents.length} of {students.length} students
+            </p>
 
             <input
                 type="text"
