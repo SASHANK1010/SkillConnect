@@ -48,7 +48,7 @@ export default function StudentDashboard() {
           <Link to="/dashboard" className="student-nav-link active">⌂ <span>Home</span></Link>
           <Link to="/explore" className="student-nav-link">◎ <span>Explore</span></Link>
           <Link to="/explore" className="student-nav-link">⌕ <span>Find a Skill</span></Link>
-          <Link to="/dashboard" className="student-nav-link">➤ <span>Requests</span></Link>
+          <Link to="/requests" className="student-nav-link">➤ <span>Requests</span></Link>
           <Link to="/dashboard" className="student-nav-link">▱ <span>Messages</span></Link>
           <Link to="/dashboard" className="student-nav-link">▦ <span>Schedule</span></Link>
           <Link to="/dashboard" className="student-nav-link">♙ <span>Profile</span></Link>

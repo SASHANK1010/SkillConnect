@@ -8,7 +8,10 @@ export default function Layout() {
   const { user, loading } = useAuth();
 
   const isAuthPage = pathname === "/login" || pathname === "/register";
-  const isDashboard = pathname === "/dashboard" || pathname === "/explore";
+  const isDashboard =
+  pathname === "/dashboard" ||
+  pathname === "/explore" ||
+  pathname === "/requests";
 
   if (isAuthPage || (isDashboard && !loading && user)) {
     return <Outlet />;

@@ -7,6 +7,7 @@ import { logger } from "./src/middleware/logger.js";
 import { notFound } from "./src/middleware/notFound.js";
 import { errorHandler } from "./src/middleware/errorHandler.js";
 import { protect } from "./src/middleware/authMiddleware.js";
+import requestsRoutes from "./src/routes/requestRoute.js";
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -28,6 +29,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/students", protect, studentsRoutes);
+app.use("/api/requests", protect, requestsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

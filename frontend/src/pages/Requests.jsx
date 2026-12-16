@@ -1,7 +1,12 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import {
+  createRequest,
+  getRequests,
+  updateRequest,
+  deleteRequest,
+} from "../api/requests";
 import logo from "../assets/Brand.png";
 import "../styles/requests.css";
 
@@ -40,6 +45,34 @@ const times = ["9:00 AM", "10:30 AM", "1:00 PM", "3:30 PM"];
 
 export default function Requests() {
   const { user, logout } = useAuth();
+  const [myRequests, setMyRequests] = useState([]);
+  const [requestsLoading, setRequestsLoading] = useState(true);
+const [requestsError, setRequestsError] = useState("");
+const [editingRequestId, setEditingRequestId] = useState(null);
+
+const [editForm, setEditForm] = useState({
+  skill: "",
+  description: "",
+  date: "",
+});
+
+const [actionLoading, setActionLoading] = useState(false);
+useEffect(() => {
+  async function loadRequests() {
+    try {
+      setRequestsLoading(true);
+      const data = await getRequests();
+      setMyRequests(data);
+      setRequestsError("");
+    } catch (error) {
+      setRequestsError(error.message);
+    } finally {
+      setRequestsLoading(false);
+    }
+  }
+
+  loadRequests();
+}, []);
 
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedDate, setSelectedDate] = useState(14);
@@ -55,6 +88,8 @@ export default function Requests() {
 });
 
 const [requestSuccess, setRequestSuccess] = useState("");
+const [requestError, setRequestError] = useState("");
+const [requestLoading, setRequestLoading] = useState(false);
 
   const displayName = user?.name || "Student";
   const initials = displayName
@@ -71,29 +106,125 @@ const [requestSuccess, setRequestSuccess] = useState("");
       .includes(searchTerm.toLowerCase().trim())
   );
 
-function handleRequestSubmit(event) {
+
+async function handleRequestSubmit(event) {
   event.preventDefault();
+
   setRequestSuccess("");
+  setRequestError("");
 
   const skill = requestForm.skill.trim();
   const description = requestForm.description.trim();
 
   if (!skill || !description || !requestForm.date) {
+    setRequestError("Please complete all fields.");
     return;
   }
 
-  setRequestSuccess(
-    `Your request for ${skill} has been created successfully.`
-  );
+  try {
+    setRequestLoading(true);
 
-  setRequestForm({
-    skill: "",
-    description: "",
-    date: "",
+    await createRequest({
+      skill,
+      description,
+      preferred_date: requestForm.date,
+    });
+
+    setRequestSuccess(
+      `Your request for ${skill} has been saved successfully!`
+    );
+
+    setRequestForm({
+      skill: "",
+      description: "",
+      date: "",
+    });
+
+    setShowRequestForm(false);
+  } catch (error) {
+    setRequestError(error.message);
+  } finally {
+    setRequestLoading(false);
+  }
+}
+
+
+function handleEditClick(request) {
+  setEditingRequestId(request.id);
+
+  setEditForm({
+    skill: request.skill,
+    description: request.description,
+    date: request.preferred_date.slice(0, 10),
   });
 
-  setShowRequestForm(false);
+  setRequestError("");
+  setRequestSuccess("");
 }
+
+async function handleUpdateRequest(event) {
+  event.preventDefault();
+
+  setRequestError("");
+  setRequestSuccess("");
+
+  const skill = editForm.skill.trim();
+  const description = editForm.description.trim();
+
+  if (!skill || !description || !editForm.date) {
+    setRequestError("Please complete all fields.");
+    return;
+  }
+
+  try {
+    setActionLoading(true);
+
+    await updateRequest(editingRequestId, {
+      skill,
+      description,
+      preferred_date: editForm.date,
+    });
+
+    const updatedRequests = await getRequests();
+    setMyRequests(updatedRequests);
+
+    setEditingRequestId(null);
+
+    setRequestSuccess("Learning request updated successfully!");
+  } catch (error) {
+    setRequestError(error.message);
+  } finally {
+    setActionLoading(false);
+  }
+}
+
+async function handleDeleteRequest(id) {
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this learning request?"
+  );
+
+  if (!confirmed) return;
+
+  setRequestError("");
+  setRequestSuccess("");
+
+  try {
+    setActionLoading(true);
+
+    await deleteRequest(id);
+
+    setMyRequests((previousRequests) =>
+      previousRequests.filter((request) => request.id !== id)
+    );
+
+    setRequestSuccess("Learning request deleted successfully!");
+  } catch (error) {
+    setRequestError(error.message);
+  } finally {
+    setActionLoading(false);
+  }
+}
+
   
   async function handleLogout() {
     try {
@@ -236,7 +367,9 @@ function handleRequestSubmit(event) {
       </label>
 
       <div className="requests-form-actions">
-        <button type="submit">Submit Request</button>
+        <button type="submit" disabled={requestLoading}>
+            {requestLoading ? "Submitting..." : "Submit Request"}
+        </button>
         <button
           type="button"
           onClick={() => setShowRequestForm(false)}
@@ -253,6 +386,138 @@ function handleRequestSubmit(event) {
     {requestSuccess}
   </div>
 )}
+
+{requestError && (
+  <div className="requests-error">
+    {requestError}
+  </div>
+)}
+
+
+
+<section className="my-requests-section">
+  <div className="requests-section-heading">
+    <h2>My Learning Requests</h2>
+    <span>{myRequests.length} requests</span>
+  </div>
+
+  {requestsLoading ? (
+    <p>Loading your requests...</p>
+  ) : requestsError ? (
+    <p className="requests-error">{requestsError}</p>
+  ) : myRequests.length === 0 ? (
+    <p className="requests-empty">
+      You haven't created any learning requests yet.
+    </p>
+  ) : (
+    myRequests.map((request) => (
+      <article className="my-request-card" key={request.id}>
+        {editingRequestId === request.id ? (
+          <form
+            className="my-request-edit-form"
+            onSubmit={handleUpdateRequest}
+          >
+            <h3>Edit learning request</h3>
+
+            <label>
+              Skill or topic
+              <input
+                type="text"
+                value={editForm.skill}
+                onChange={(event) =>
+                  setEditForm({
+                    ...editForm,
+                    skill: event.target.value,
+                  })
+                }
+                required
+              />
+            </label>
+
+            <label>
+              Description
+              <textarea
+                value={editForm.description}
+                onChange={(event) =>
+                  setEditForm({
+                    ...editForm,
+                    description: event.target.value,
+                  })
+                }
+                required
+              />
+            </label>
+
+            <label>
+              Preferred date
+              <input
+                type="date"
+                value={editForm.date}
+                onChange={(event) =>
+                  setEditForm({
+                    ...editForm,
+                    date: event.target.value,
+                  })
+                }
+                required
+              />
+            </label>
+
+            <div className="my-request-actions">
+              <button type="submit" disabled={actionLoading}>
+                {actionLoading ? "Saving..." : "Save Changes"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setEditingRequestId(null)}
+                disabled={actionLoading}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className="my-request-details">
+              <h3>{request.skill}</h3>
+              <p>{request.description}</p>
+
+              <span>
+                Preferred date:{" "}
+                {new Date(request.preferred_date).toLocaleDateString()}
+              </span>
+
+              <span className="my-request-status">
+                {request.status}
+              </span>
+            </div>
+
+            <div className="my-request-actions">
+              <button
+                type="button"
+                onClick={() => handleEditClick(request)}
+                disabled={actionLoading}
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                className="my-request-delete"
+                onClick={() => handleDeleteRequest(request.id)}
+                disabled={actionLoading}
+              >
+                Delete
+              </button>
+            </div>
+          </>
+        )}
+      </article>
+    ))
+  )}
+</section>
+
 
             <div className="requests-search-row">
               <input
