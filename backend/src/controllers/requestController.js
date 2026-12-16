@@ -1,0 +1,182 @@
+import {
+  getAllRequests,
+  getRequestsByUser,
+  getRequestById as findRequestById,
+  createRequest as insertRequest,
+  updateRequest as editRequest,
+  deleteRequest as removeRequest,
+} from "../models/requestModel.js";
+
+// Get all requests
+export async function getRequests(req, res) {
+  try {
+    // Students can only view their own requests
+    const requests =
+      req.user.role === "admin" || req.user.role === "teacher"
+        ? await getAllRequests()
+        : await getRequestsByUser(req.userId);
+
+    return res.status(200).json(requests);
+  } catch (error) {
+    console.error("Get requests error:", error);
+    return res.status(500).json({
+      message: "Failed to retrieve requests",
+    });
+  }
+}
+
+// Get one request
+export async function getRequestById(req, res) {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Invalid request ID" });
+    }
+
+    const request = await findRequestById(id);
+
+    if (!request) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    if (req.user.role === "student" && request.user_id !== req.userId) {
+      return res.status(403).json({
+        message: "You can only view your own requests",
+      });
+    }
+
+    return res.status(200).json(request);
+  } catch (error) {
+    console.error("Get request error:", error);
+    return res.status(500).json({
+      message: "Failed to retrieve request",
+    });
+  }
+}
+
+// Create a request
+export async function createRequest(req, res) {
+  try {
+    const { skill, description, preferred_date } = req.body;
+
+    if (
+      typeof skill !== "string" ||
+      typeof description !== "string" ||
+      !skill.trim() ||
+      !description.trim() ||
+      !preferred_date ||
+      Number.isNaN(Date.parse(preferred_date))
+    ) {
+      return res.status(400).json({
+        message: "Skill, description and a valid preferred date are required",
+      });
+    }
+
+    const request = await insertRequest(
+      req.userId,
+      skill.trim(),
+      description.trim(),
+      preferred_date,
+    );
+
+    return res.status(201).json({
+      message: "Learning request created successfully",
+      request,
+    });
+  } catch (error) {
+    console.error("Create request error:", error);
+    return res.status(500).json({
+      message: "Failed to create learning request",
+    });
+  }
+}
+
+// Update a request
+export async function updateRequest(req, res) {
+  try {
+    const id = Number(req.params.id);
+    const { skill, description, preferred_date } = req.body;
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Invalid request ID" });
+    }
+
+    if (
+      typeof skill !== "string" ||
+      typeof description !== "string" ||
+      !skill.trim() ||
+      !description.trim() ||
+      !preferred_date ||
+      Number.isNaN(Date.parse(preferred_date))
+    ) {
+      return res.status(400).json({
+        message: "Skill, description and a valid preferred date are required",
+      });
+    }
+
+    const existingRequest = await findRequestById(id);
+
+    if (!existingRequest) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    if (req.user.role === "student" && existingRequest.user_id !== req.userId) {
+      return res.status(403).json({
+        message: "You can only update your own requests",
+      });
+    }
+
+    const request = await editRequest(
+      id,
+      skill.trim(),
+      description.trim(),
+      preferred_date,
+    );
+
+    return res.status(200).json({
+      message: "Learning request updated successfully",
+      request,
+    });
+  } catch (error) {
+    console.error("Update request error:", error);
+    return res.status(500).json({
+      message: "Failed to update learning request",
+    });
+  }
+}
+
+// Delete a request
+export async function deleteRequest(req, res) {
+  try {
+    const id = Number(req.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({ message: "Invalid request ID" });
+    }
+
+    const existingRequest = await findRequestById(id);
+
+    if (!existingRequest) {
+      return res.status(404).json({ message: "Request not found" });
+    }
+
+    if (req.user.role === "student" && existingRequest.user_id !== req.userId) {
+      return res.status(403).json({
+        message: "You can only delete your own requests",
+      });
+    }
+
+    const request = await removeRequest(id);
+
+    return res.status(200).json({
+      message: "Learning request deleted successfully",
+      request,
+    });
+  } catch (error) {
+    console.error("Delete request error:", error);
+    return res.status(500).json({
+      message: "Failed to delete learning request",
+    });
+  }
+}
