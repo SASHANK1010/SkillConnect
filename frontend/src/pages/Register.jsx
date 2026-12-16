@@ -1,68 +1,71 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import AuthCard from "../components/auth/AuthCard";
+import { Link, useNavigate } from "react-router-dom";
 import Alert from "../components/ui/Alert";
-import Button from "../components/ui/Button";
-import Input from "../components/ui/Input";
-import PasswordInput from "../components/ui/PasswordInput";
+import { useAuth } from "../hooks/useAuth";
 import { validateRegister } from "../utils/validators";
+import AuthSplitLayout from "../components/auth/AuthSplitLayout";
 
 export default function Register() {
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirmPassword: "", acceptedTerms: false });
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "", acceptedTerms: false, role: "teacher" });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   function handleChange(event) {
-    const value = event.target.type === "checkbox" ? event.target.checked : event.target.value;
-    setForm({ ...form, [event.target.name]: value });
+    const { name, type, checked, value } = event.target;
+    setForm((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
+    setErrors((current) => ({ ...current, [name]: "" }));
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const nextErrors = validateRegister(form);
+    const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`.trim();
+    const nextErrors = validateRegister({ name: fullName, email: form.email, password: form.password, confirmPassword: form.confirmPassword, acceptedTerms: form.acceptedTerms });
+    if (!form.firstName.trim()) nextErrors.firstName = "First name is required";
+    if (!form.lastName.trim()) nextErrors.lastName = "Last name is required";
     setErrors(nextErrors);
     setMessage("");
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.values(nextErrors).some(Boolean)) return;
 
     setLoading(true);
     try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: form.name, email: form.email, password: form.password }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Unable to create account");
-      setMessage("Registration successful. You can now log in.");
-      setForm({ name: "", email: "", password: "", confirmPassword: "", acceptedTerms: false });
+      await register({ name: fullName, email: form.email.trim(), password: form.password, role: form.role });
+      navigate("/login", { replace: true, state: { registered: true } });
     } catch (error) {
-      setMessage(error.message);
+      setMessage(error.message || "Unable to create your account. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <AuthCard
-      title="Create your account"
-      subtitle="Join students who share skills and learn together"
-      footer={<><span>Already have an account? </span><Link to="/login" className="font-semibold text-brand-700">Log in</Link></>}
-    >
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <Alert type={message.startsWith("Registration") ? "success" : "error"}>{message}</Alert>
-        <Input id="name" name="name" label="Full name" placeholder="Your name" autoComplete="name" value={form.name} onChange={handleChange} error={errors.name} />
-        <Input id="email" name="email" type="email" label="Email" placeholder="you@example.com" autoComplete="email" value={form.email} onChange={handleChange} error={errors.email} />
-        <PasswordInput id="password" name="password" label="Password" autoComplete="new-password" value={form.password} onChange={handleChange} error={errors.password} />
-        <PasswordInput id="confirmPassword" name="confirmPassword" label="Confirm password" autoComplete="new-password" value={form.confirmPassword} onChange={handleChange} error={errors.confirmPassword} />
-        <label className="flex items-start gap-2 text-sm text-slate-600">
-          <input type="checkbox" name="acceptedTerms" checked={form.acceptedTerms} onChange={handleChange} className="mt-0.5 h-4 w-4 accent-brand-600" />
-          <span>I agree to the <Link to="/terms" className="font-semibold text-brand-700">Terms and Conditions</Link>.</span>
-        </label>
-        {errors.acceptedTerms && <p className="-mt-2 text-sm text-red-600">{errors.acceptedTerms}</p>}
-        <Button type="submit" className="w-full" disabled={loading}>{loading ? "Creating account..." : "Create account"}</Button>
-        <Link to="/" className="text-center text-sm font-medium text-brand-700">Back to home</Link>
+    <AuthSplitLayout mode="register">
+      <header className="sc-auth-heading">
+        <h1>Create Your Account</h1>
+        <p>Join thousands sharing skills and building connections.</p>
+      </header>
+      <form className="sc-auth-form" onSubmit={handleSubmit} noValidate>
+        <div className="sc-role-switch" role="group" aria-label="Choose account type">
+          <button type="button" className={form.role === "student" ? "active" : ""} onClick={() => setForm((v) => ({ ...v, role: "student" }))}>Student</button>
+          <button type="button" className={form.role === "teacher" ? "active" : ""} onClick={() => setForm((v) => ({ ...v, role: "teacher" }))}>Provider</button>
+        </div>
+        <div className="sc-form-grid">
+          <label className="sc-field"><span>First name</span><input name="firstName" value={form.firstName} onChange={handleChange} placeholder="Alex" autoComplete="given-name" />{errors.firstName && <small>{errors.firstName}</small>}</label>
+          <label className="sc-field"><span>Last name</span><input name="lastName" value={form.lastName} onChange={handleChange} placeholder="Nelson" autoComplete="family-name" />{errors.lastName && <small>{errors.lastName}</small>}</label>
+        </div>
+        <label className="sc-field sc-field-full"><span>Email address</span><div className="sc-input-icon"><span aria-hidden="true">✉</span><input type="email" name="email" value={form.email} onChange={handleChange} placeholder="alex@example.com" autoComplete="email" /> </div>{errors.email && <small>{errors.email}</small>}</label>
+        <div className="sc-form-grid">
+          <label className="sc-field"><span>Password</span><input type="password" name="password" value={form.password} onChange={handleChange} placeholder="••••••••" autoComplete="new-password" />{errors.password && <small>{errors.password}</small>}</label>
+          <label className="sc-field"><span>Confirm password</span><input type="password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} placeholder="••••••••" autoComplete="new-password" />{errors.confirmPassword && <small>{errors.confirmPassword}</small>}</label>
+        </div>
+        <label className="sc-terms"><input type="checkbox" name="acceptedTerms" checked={form.acceptedTerms} onChange={handleChange} /><span>I agree to the <Link to="/terms">Terms of Service</Link> and <Link to="/terms">Privacy Policy</Link>.</span></label>
+        {errors.acceptedTerms && <small className="sc-error-line">{errors.acceptedTerms}</small>}
+        {message && <div className="sc-auth-alert"><Alert>{message}</Alert></div>}
+        <button className="sc-primary-button" type="submit" disabled={loading}>{loading ? "Creating account…" : "Create Account"}</button>
       </form>
-    </AuthCard>
+      <p className="sc-auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>
+    </AuthSplitLayout>
   );
 }

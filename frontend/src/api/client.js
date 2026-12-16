@@ -1,27 +1,31 @@
-export async function api(path, { method = "GET", body } = {}) {
-  let response;
+export async function api(path, options = {}) {
+  const { method = "GET", body, headers = {}, ...rest } = options;
 
-  try {
-    response = await fetch(`/api${path}`, {
-      method,
-      credentials: "include",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch {
-    throw new Error("Cannot reach the server. Is the backend running?");
-  }
+  const response = await fetch(`/api${path}`, {
+    method,
+    credentials: "include",
+    headers: {
+      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...headers,
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    ...rest,
+  });
 
-  let data;
+  const responseText = await response.text();
 
-  try {
-    data = await response.json();
-  } catch {
-    // The response may not contain JSON.
+  let data = null;
+
+  if (responseText) {
+    try {
+      data = JSON.parse(responseText);
+    } catch {
+      throw new Error("The server returned an invalid response.");
+    }
   }
 
   if (!response.ok) {
-    throw new Error(data?.message || "Something went wrong");
+    throw new Error(data?.message || "Something went wrong. Please try again.");
   }
 
   return data;

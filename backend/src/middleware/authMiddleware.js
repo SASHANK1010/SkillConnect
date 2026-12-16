@@ -1,18 +1,31 @@
 import { AppError } from "../utils/appError.js";
 import { COOKIE_NAME, verifyToken } from "../utils/token.js";
+import { findById } from "../models/userModel.js";
 
-export function protect(req, res, next) {
+export async function protect(req, res, next) {
   const token = req.cookies?.[COOKIE_NAME];
 
   if (!token) {
-    throw new AppError("Not logged in", 401);
+    return next(new AppError("Not logged in", 401));
   }
 
   try {
     const decoded = verifyToken(token);
-    req.userId = decoded.id;
+    const user = await findById(decoded.id);
+
+    if (!user) {
+      return next(new AppError("User no longer exists", 401));
+    }
+
+    req.userId = user.id;
+    req.user = user;
+
     next();
-  } catch {
-    throw new AppError("Invalid or expired token", 401);
+  } catch (error) {
+    if (error instanceof AppError) {
+      return next(error);
+    }
+
+    next(new AppError("Invalid or expired token", 401));
   }
 }

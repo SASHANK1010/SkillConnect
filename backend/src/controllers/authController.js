@@ -17,6 +17,8 @@ export async function register(req, res) {
 
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
+  // Public registration supports students and providers (stored as teacher); admin is never self-selectable.
+  const role = req.body.role === "teacher" ? "teacher" : "student";
   const existing = await findByEmail(email);
 
   if (existing) {
@@ -24,7 +26,7 @@ export async function register(req, res) {
   }
 
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash);
+  const user = await createUser(name, email, passwordHash, role);
 
   res.status(201).json({
     message: "Registered successfully",
@@ -57,6 +59,7 @@ export async function login(req, res) {
       name: user.name,
       email: user.email,
       role: user.role,
+      created_at: user.created_at,
     },
   });
 }
