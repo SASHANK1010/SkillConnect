@@ -7,6 +7,15 @@ import {
   deleteRequest as removeRequest,
 } from "../models/requestModel.js";
 
+function isPastDate(dateValue) {
+  const requestedDate = new Date(`${dateValue}T00:00:00.000Z`);
+
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+
+  return requestedDate < today;
+}
+
 // Get all requests
 export async function getRequests(req, res) {
   try {
@@ -73,6 +82,12 @@ export async function createRequest(req, res) {
       });
     }
 
+    if (isPastDate(preferred_date)) {
+      return res.status(400).json({
+        message: "Preferred date cannot be in the past",
+      });
+    }
+
     const request = await insertRequest(
       req.userId,
       skill.trim(),
@@ -112,6 +127,11 @@ export async function updateRequest(req, res) {
     ) {
       return res.status(400).json({
         message: "Skill, description and a valid preferred date are required",
+      });
+    }
+    if (isPastDate(preferred_date)) {
+      return res.status(400).json({
+        message: "Preferred date cannot be in the past",
       });
     }
 
