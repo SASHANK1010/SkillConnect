@@ -177,7 +177,18 @@ async function handleUpdateRequest(event) {
   if (!skill || !description || !editForm.date) {
     setRequestError("Please complete all fields.");
     return;
+    
   }
+  // Check that the selected date is not in the past
+  const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+const selectedDate = new Date(`${editForm.date}T00:00:00`);
+
+if (selectedDate < today) {
+  setRequestError("Please choose today or a future date.");
+  return;
+}
 
   try {
     setActionLoading(true);
