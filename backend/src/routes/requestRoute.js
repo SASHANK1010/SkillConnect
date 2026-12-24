@@ -10,6 +10,8 @@ import {
 
 import { protect } from "../middleware/authMiddleware.js";
 import { allowRoles } from "../middleware/roleMiddleware.js";
+import { uploadRequestAttachment } from "../middleware/upload.js";
+import { checkMaterialFileSignature } from "../middleware/checkFileSignature.js";
 
 const router = Router();
 
@@ -21,8 +23,20 @@ router.get("/", getRequests);
 router.get("/:id", getRequestById);
 
 // Students and admins can create and update requests
-router.post("/", allowRoles("student", "admin"), createRequest);
-router.put("/:id", allowRoles("student", "admin"), updateRequest);
+router.post(
+  "/",
+  allowRoles("student", "admin"),
+  uploadRequestAttachment,
+  checkMaterialFileSignature,
+  createRequest,
+);
+router.put(
+  "/:id",
+  allowRoles("student", "admin"),
+  uploadRequestAttachment,
+  checkMaterialFileSignature,
+  updateRequest,
+);
 
 // Students and admins can delete requests
 router.delete("/:id", allowRoles("student", "admin"), deleteRequest);
