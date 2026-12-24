@@ -1,14 +1,16 @@
 export async function api(path, options = {}) {
   const { method = "GET", body, headers = {}, ...rest } = options;
 
+  const isFormData = body instanceof FormData;
+
   const response = await fetch(`/api${path}`, {
     method,
     credentials: "include",
     headers: {
-      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(!isFormData && body ? { "Content-Type": "application/json" } : {}),
       ...headers,
     },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    ...(body ? { body: isFormData ? body : JSON.stringify(body) } : {}),
     ...rest,
   });
 

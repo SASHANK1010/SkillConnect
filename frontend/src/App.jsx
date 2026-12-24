@@ -11,6 +11,9 @@ import TermsAndConditions from "./pages/TermsAndConditions";
 import Students from "./pages/Students";
 import ExploreSkills from "./pages/ExploreSkills";
 import Requests from "./pages/Requests";
+import Profile from "./pages/Profile";
+import RoleRoute from "./routes/RoleRoute";
+import ManageSkills from "./pages/ManageSkills";
 
 export default function App() {
   return (
@@ -26,6 +29,11 @@ export default function App() {
           <Route path="/students" element={<Students />} />
           <Route path="/explore" element={<ExploreSkills />} />
           <Route path="/requests" element={<Requests />} />
+          <Route path="/profile" element={<Profile />} />
+
+          <Route element={<RoleRoute allowedRoles={["teacher", "admin"]} />}>
+            <Route path="/manage-skills" element={<ManageSkills />} />
+          </Route>
         </Route>
         <Route path="/terms" element={<TermsAndConditions />} />
         <Route path="*" element={<NotFound />} />

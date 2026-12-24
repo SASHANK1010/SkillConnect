@@ -71,12 +71,25 @@ function AdminDashboard({ user, onLogout, onNavigateStudents, error }) {
             <h1>Hello, {user?.name || "Admin"} <span>👋</span></h1>
             <p>Admin overview for Monday, 12 August</p>
           </div>
-          <div className="sc-admin-profile">
-            <button className="sc-notification" type="button" aria-label="Notifications">♧</button>
-            <div className="sc-admin-avatar">{initials}</div>
-            <div className="sc-admin-profile-name"><strong>{user?.name || "Admin"}</strong><span>Administrator</span></div>
-            <span className="sc-profile-chevron">⌄</span>
-          </div>
+          <Link to="/profile" className="sc-admin-profile">
+  <button
+    className="sc-notification"
+    type="button"
+    aria-label="Notifications"
+    onClick={(event) => event.preventDefault()}
+  >
+    ♧
+  </button>
+
+  <div className="sc-admin-avatar">{initials}</div>
+
+  <div className="sc-admin-profile-name">
+    <strong>{user?.name || "Admin"}</strong>
+    <span>Administrator</span>
+  </div>
+
+  <span className="sc-profile-chevron">⌄</span>
+</Link>
         </header>
 
         {error && <div className="sc-admin-error"><Alert type="error">{error}</Alert></div>}
