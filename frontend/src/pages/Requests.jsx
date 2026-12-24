@@ -125,10 +125,13 @@ async function handleRequestSubmit(event) {
     setRequestLoading(true);
 
     await createRequest({
-      skill,
-      description,
-      preferred_date: requestForm.date,
-    });
+  skill,
+  description,
+  preferred_date: requestForm.date,
+});
+
+const updatedRequests = await getRequests();
+setMyRequests(updatedRequests);
 
     setRequestSuccess(
       `Your request for ${skill} has been saved successfully!`
