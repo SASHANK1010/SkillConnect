@@ -456,6 +456,7 @@ async function handleDeleteRequest(id) {
               <input
                 type="date"
                 value={editForm.date}
+                min={new Date().toISOString().split("T")[0]}
                 onChange={(event) =>
                   setEditForm({
                     ...editForm,
