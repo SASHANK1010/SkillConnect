@@ -155,11 +155,19 @@ export async function updateRequest(req, res) {
       });
     }
 
+    const attachmentPath = req.file
+      ? `/uploads/attachments/${req.file.filename}`
+      : null;
+
+    const attachmentName = req.file ? req.file.originalname : null;
+
     const request = await editRequest(
       id,
       skill.trim(),
       description.trim(),
       preferred_date,
+      attachmentPath,
+      attachmentName,
     );
 
     return res.status(200).json({
