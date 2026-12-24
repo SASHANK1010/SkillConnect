@@ -381,8 +381,11 @@ async function handleDeleteRequest(id) {
       </label>
 
       <div className="requests-form-actions">
-        <button type="submit" disabled={requestLoading}>
-            {requestLoading ? "Submitting..." : "Submit Request"}
+        <button
+          type="submit"
+          disabled={requestLoading || actionLoading}
+        >
+          {requestLoading ? "Submitting..." : "Submit Request"}
         </button>
         <button
           type="button"
