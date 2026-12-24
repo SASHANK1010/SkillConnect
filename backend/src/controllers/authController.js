@@ -11,14 +11,22 @@ import { createUser, findByEmail, findById } from "../models/userModel.js";
 
 export async function register(req, res) {
   const validationError = validateRegister(req.body);
+
   if (validationError) {
     throw new AppError(validationError, 400);
   }
 
+  // Every public registration must include a profile picture.
+  if (!req.file) {
+    throw new AppError("Please upload a profile picture to register.", 400);
+  }
+
   const name = req.body.name.trim();
   const email = req.body.email.trim().toLowerCase();
-  // Public registration supports students and providers (stored as teacher); admin is never self-selectable.
+
+  // Public registration supports students and teachers only.
   const role = req.body.role === "teacher" ? "teacher" : "student";
+
   const existing = await findByEmail(email);
 
   if (existing) {
@@ -26,7 +34,10 @@ export async function register(req, res) {
   }
 
   const passwordHash = await bcrypt.hash(req.body.password, 10);
-  const user = await createUser(name, email, passwordHash, role);
+
+  const avatarUrl = `/uploads/avatars/${req.file.filename}`;
+
+  const user = await createUser(name, email, passwordHash, role, avatarUrl);
 
   res.status(201).json({
     message: "Registered successfully",

@@ -388,15 +388,29 @@
 }
 
 .explore-view-profile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 39px;
+  padding: 10px 14px;
+  box-sizing: border-box;
   border: 1px solid #063b59;
   border-radius: 7px;
-  background: #fff;
-  color: #063b59;
+  background: #063b59;
+  color: #fff;
   font-size: 12px;
   font-weight: 750;
+  text-decoration: none;
+  text-align: center;
   cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.explore-view-profile:hover {
+  background: #e5b943;
+  border-color: #e5b943;
+  color: #063b59;
 }
 
 .explore-view-profile:hover {

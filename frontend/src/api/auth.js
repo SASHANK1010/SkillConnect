@@ -1,7 +1,22 @@
+
 import { api } from "./client";
 
 export function registerUser(userData) {
-  return api("/auth/register", { method: "POST", body: userData });
+  const formData = new FormData();
+
+  formData.append("name", userData.name);
+  formData.append("email", userData.email);
+  formData.append("password", userData.password);
+  formData.append("role", userData.role);
+
+  if (userData.avatar) {
+    formData.append("avatar", userData.avatar);
+  }
+
+  return api("/auth/register", {
+    method: "POST",
+    body: formData,
+  });
 }
 
 export function loginUser(credentials) {

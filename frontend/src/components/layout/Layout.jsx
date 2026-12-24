@@ -11,7 +11,9 @@ export default function Layout() {
   const isDashboard =
   pathname === "/dashboard" ||
   pathname === "/explore" ||
-  pathname === "/requests";
+  pathname === "/requests" ||
+  pathname === "/profile" ||
+  pathname === "/manage-skills";
 
   if (isAuthPage || (isDashboard && !loading && user)) {
     return <Outlet />;

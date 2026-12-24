@@ -51,7 +51,7 @@ export default function StudentDashboard() {
           <Link to="/requests" className="student-nav-link">➤ <span>Requests</span></Link>
           <Link to="/dashboard" className="student-nav-link">▱ <span>Messages</span></Link>
           <Link to="/dashboard" className="student-nav-link">▦ <span>Schedule</span></Link>
-          <Link to="/dashboard" className="student-nav-link">♙ <span>Profile</span></Link>
+          <Link to="/profile" className="student-nav-link">♙ <span>Profile</span></Link>
         </nav>
 
         <div className="student-sidebar-bottom">
@@ -69,10 +69,19 @@ export default function StudentDashboard() {
 
           <div className="student-account">
             <button type="button" aria-label="Notifications">♧</button>
-            <div className="student-avatar">{initials}</div>
+            <div className="student-avatar">
+              {user?.avatar_url ? (
+                <img
+                  src={`http://localhost:8000${user.avatar_url}`}
+                  alt="Profile"
+                />
+              ) : (
+                initials
+               )}
+            </div>
             <div>
               <strong>{displayName}</strong>
-              <span>Student</span>
+              <span>{user?.role === "teacher" ? "Teacher" : "Student"}</span>
             </div>
           </div>
         </header>

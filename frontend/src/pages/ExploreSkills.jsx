@@ -1,80 +1,16 @@
 import logo from "../assets/Brand.png";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import useAuth from "../hooks/useAuth";
+import {
+  getSkills,
+  getSkillMaterialUrl,
+} from "../api/skills";
 import "../styles/explore-skills.css";
 
-const categories = [
-  "All Skills",
-  "Design",
-  "Technology",
-  "Languages",
-  "Creative",
-  "Business",
-];
 
-const people = [
-  {
-    id: 1,
-    name: "Maya Lewis",
-    initials: "ML",
-    profession: "Product Designer",
-    skill: "UI/UX Design",
-    category: "Design",
-    rating: "4.9",
-    description: "Friendly, practical sessions tailored to your current level and goals.",
-  },
-  {
-    id: 2,
-    name: "Daniel Kim",
-    initials: "DK",
-    profession: "Frontend Engineer",
-    skill: "React",
-    category: "Technology",
-    rating: "4.8",
-    description: "Friendly, practical sessions tailored to your current level and goals.",
-  },
-  {
-    id: 3,
-    name: "Sofia Garcia",
-    initials: "SG",
-    profession: "Language Coach",
-    skill: "Spanish",
-    category: "Languages",
-    rating: "5.0",
-    description: "Friendly, practical sessions tailored to your current level and goals.",
-  },
-  {
-    id: 4,
-    name: "Jon Bell",
-    initials: "JB",
-    profession: "Music Producer",
-    skill: "Guitar",
-    category: "Creative",
-    rating: "4.7",
-    description: "Friendly, practical sessions tailored to your current level and goals.",
-  },
-  {
-    id: 5,
-    name: "Ava Patel",
-    initials: "AP",
-    profession: "Photographer",
-    skill: "Photography",
-    category: "Creative",
-    rating: "4.9",
-    description: "Friendly, practical sessions tailored to your current level and goals.",
-  },
-  {
-    id: 6,
-    name: "Liam Walker",
-    initials: "LW",
-    profession: "Marketing Lead",
-    skill: "Brand Strategy",
-    category: "Business",
-    rating: "4.8",
-    description: "Friendly, practical sessions tailored to your current level and goals.",
-  },
-];
+
+
 
 const navigation = [
   { label: "Home", icon: "⌂", path: "/dashboard" },
@@ -88,26 +24,59 @@ const navigation = [
 
 export default function ExploreSkills() {
   const { user, logout } = useAuth();
+  const [skills, setSkills] = useState([]);
+const [loading, setLoading] = useState(true);
+const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("All Skills");
   const [searchTerm, setSearchTerm] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  useEffect(() => {
+  async function loadSkills() {
+    try {
+      setLoading(true);
+      setError("");
 
-  const filteredPeople = useMemo(() => {
-    return people.filter((person) => {
-      const matchesCategory =
-        activeCategory === "All Skills" ||
-        person.category === activeCategory;
+      const data = await getSkills();
+      setSkills(data);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  }
 
-      const search = searchTerm.toLowerCase().trim();
+  loadSkills();
+}, []);
 
-      const matchesSearch =
-        person.name.toLowerCase().includes(search) ||
-        person.profession.toLowerCase().includes(search) ||
-        person.skill.toLowerCase().includes(search);
+ const filteredSkills = useMemo(() => {
+  return skills.filter((skill) => {
+    const matchesCategory =
+      activeCategory === "All Skills" ||
+      skill.category === activeCategory;
 
-      return matchesCategory && matchesSearch;
-    });
-  }, [activeCategory, searchTerm]);
+    const search = searchTerm.toLowerCase().trim();
+
+    const matchesSearch =
+      skill.title?.toLowerCase().includes(search) ||
+      skill.category?.toLowerCase().includes(search) ||
+      skill.creator_name?.toLowerCase().includes(search) ||
+      skill.description?.toLowerCase().includes(search);
+
+    return matchesCategory && matchesSearch;
+  });
+}, [skills, activeCategory, searchTerm]);
+
+const categories = useMemo(() => {
+  const skillCategories = [
+    ...new Set(
+      skills
+        .map((skill) => skill.category)
+        .filter(Boolean)
+    ),
+  ];
+
+  return ["All Skills", ...skillCategories];
+}, [skills]);
 
   const displayName = user?.name || user?.email?.split("@")[0] || "Student";
   const initials = displayName
@@ -242,52 +211,72 @@ export default function ExploreSkills() {
             <span>Sort by: Most relevant ↓</span>
           </div>
 
-          {filteredPeople.length === 0 ? (
-            <div className="explore-empty">
-              No matching people found. Try another search.
-            </div>
-          ) : (
-            <div className="explore-people-grid">
-              {filteredPeople.map((person) => (
-                <article className="explore-person-card" key={person.id}>
-                  <div className="explore-person-top">
-                    <div className="explore-person-avatar">
-                      {person.initials}
-                    </div>
+          {loading ? (
+  <div className="explore-empty">
+    Loading available skills...
+  </div>
+) : error ? (
+  <div className="explore-empty">
+    {error}
+  </div>
+) : filteredSkills.length === 0 ? (
+  <div className="explore-empty">
+    No matching skills found. Try another search.
+  </div>
+) : (
+  <div className="explore-people-grid">
+    {filteredSkills.map((skill) => (
+      <article
+        className="explore-person-card"
+        key={skill.id}
+      >
+        <div className="explore-person-top">
+          <div className="explore-person-avatar">
+            {(skill.creator_name || "SK")
+              .split(" ")
+              .filter(Boolean)
+              .map((part) => part[0])
+              .join("")
+              .slice(0, 2)
+              .toUpperCase()}
+          </div>
 
-                    <div className="explore-person-info">
-                      <h3>{person.name}</h3>
-                      <p>{person.profession}</p>
-                    </div>
+          <div className="explore-person-info">
+            <h3>{skill.title}</h3>
+            <p>{skill.creator_name || "SkillConnect Member"}</p>
+          </div>
+        </div>
 
-                    <div className="explore-rating">
-                      <span>☆</span> {person.rating}
-                    </div>
-                  </div>
+        <span className="explore-teaching">
+          {skill.category}
+        </span>
 
-                  <span className="explore-teaching">TEACHING</span>
+        <div className="explore-skill-tag">
+          {skill.level || "All Levels"}
+        </div>
 
-                  <div className="explore-skill-tag">
-                    {person.skill}
-                  </div>
+        <p className="explore-person-description">
+          {skill.description}
+        </p>
 
-                  <p className="explore-person-description">
-                    {person.description}
-                  </p>
+        <p>
+          <strong>Duration:</strong> {skill.hours} hours
+        </p>
 
-                  <button
-                    type="button"
-                    className="explore-view-profile"
-                    onClick={() =>
-                      alert(`${person.name}'s profile will be available soon.`)
-                    }
-                  >
-                    View Profile
-                  </button>
-                </article>
-              ))}
-            </div>
-          )}
+        {skill.material_path ? (
+          <a
+            className="explore-view-profile"
+            href={getSkillMaterialUrl(skill.id)}
+          >
+            Download Learning Material
+          </a>
+        ) : (
+          <p>No learning material uploaded yet.</p>
+        )}
+      </article>
+    ))}
+  </div>
+)}
         </section>
       </main>
     </div>
