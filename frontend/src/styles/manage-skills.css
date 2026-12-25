@@ -522,3 +522,44 @@
     width: 100%;
   }
 }
+
+/* Admin dashboard panel adjustments */
+.admin-panel-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.admin-panel-card .student-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 15px;
+}
+
+.admin-panel-card .student-list-info strong {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.admin-panel-card .student-list-info span {
+  font-size: 11px;
+}
+
+.admin-panel-card .student-list-row {
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-panel-card .student-small-avatar {
+  flex-shrink: 0;
+}
+
+.admin-panel-card .admin-session-time,
+.admin-panel-card .admin-session-status {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.admin-panel-card .student-list-row > strong {
+  font-size: 15px;
+}

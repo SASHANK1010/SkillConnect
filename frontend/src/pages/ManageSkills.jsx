@@ -378,7 +378,7 @@ export default function ManageSkills() {
 
           <div className="manage-toolbar">
             <div>
-              <h2>My Learning Skills</h2>
+              <h2>{isAdmin ? "All Learning Skills" : "My Learning Skills"}</h2>
               <p>
                 {isAdmin
                   ? "Manage all skills on SkillConnect."

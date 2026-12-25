@@ -10,20 +10,22 @@ import "../styles/explore-skills.css";
 
 
 
-
-
-const navigation = [
+export default function ExploreSkills() {
+  const { user, logout } = useAuth();
+  const navigation = [
   { label: "Home", icon: "⌂", path: "/dashboard" },
   { label: "Explore", icon: "◎", path: "/explore" },
   { label: "Find a Skill", icon: "⌕", path: "/explore" },
+
+  ...(user?.role === "teacher" || user?.role === "admin"
+    ? [{ label: "Manage Skills", icon: "▤", path: "/manage-skills" }]
+    : []),
+
   { label: "Requests", icon: "➤", path: "/requests" },
   { label: "Messages", icon: "▱", path: "/messages" },
   { label: "Schedule", icon: "▦", path: "/schedule" },
   { label: "Profile", icon: "♙", path: "/profile" },
 ];
-
-export default function ExploreSkills() {
-  const { user, logout } = useAuth();
   const [skills, setSkills] = useState([]);
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState("");
