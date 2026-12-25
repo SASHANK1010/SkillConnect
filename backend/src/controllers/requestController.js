@@ -20,6 +20,17 @@ function isPastDate(dateValue) {
   return requestedDate < today;
 }
 
+// Remove an uploaded file safely
+async function removeUploadedFile(filePath) {
+  if (!filePath) return;
+
+  try {
+    await unlink(filePath);
+  } catch (error) {
+    console.error("Uploaded file cleanup error:", error);
+  }
+}
+
 // Get all requests
 export async function getRequests(req, res) {
   try {
@@ -128,6 +139,7 @@ export async function updateRequest(req, res) {
     const { skill, description, preferred_date } = req.body;
 
     if (!Number.isInteger(id) || id <= 0) {
+      await removeUploadedFile(uploadedFilePath);
       return res.status(400).json({ message: "Invalid request ID" });
     }
 
@@ -139,12 +151,16 @@ export async function updateRequest(req, res) {
       !preferred_date ||
       Number.isNaN(Date.parse(preferred_date))
     ) {
+      await removeUploadedFile(uploadedFilePath);
+
       return res.status(400).json({
         message: "Skill, description and a valid preferred date are required",
       });
     }
 
     if (isPastDate(preferred_date)) {
+      await removeUploadedFile(uploadedFilePath);
+
       return res.status(400).json({
         message: "Preferred date cannot be in the past",
       });
@@ -153,10 +169,14 @@ export async function updateRequest(req, res) {
     const existingRequest = await findRequestById(id);
 
     if (!existingRequest) {
+      await removeUploadedFile(uploadedFilePath);
+
       return res.status(404).json({ message: "Request not found" });
     }
 
     if (req.user.role === "student" && existingRequest.user_id !== req.userId) {
+      await removeUploadedFile(uploadedFilePath);
+
       return res.status(403).json({
         message: "You can only update your own requests",
       });
