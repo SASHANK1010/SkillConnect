@@ -30,6 +30,9 @@ const [error, setError] = useState("");
   const [activeCategory, setActiveCategory] = useState("All Skills");
   const [searchTerm, setSearchTerm] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+const [selectedLevel, setSelectedLevel] = useState("All Levels");
+const [selectedDuration, setSelectedDuration] = useState("All Durations");
+const [sortBy, setSortBy] = useState("newest");
   useEffect(() => {
   async function loadSkills() {
     try {
@@ -48,8 +51,8 @@ const [error, setError] = useState("");
   loadSkills();
 }, []);
 
- const filteredSkills = useMemo(() => {
-  return skills.filter((skill) => {
+const filteredSkills = useMemo(() => {
+  let result = skills.filter((skill) => {
     const matchesCategory =
       activeCategory === "All Skills" ||
       skill.category === activeCategory;
@@ -62,9 +65,61 @@ const [error, setError] = useState("");
       skill.creator_name?.toLowerCase().includes(search) ||
       skill.description?.toLowerCase().includes(search);
 
-    return matchesCategory && matchesSearch;
+    const matchesLevel =
+      selectedLevel === "All Levels" ||
+      skill.level === selectedLevel;
+
+    const hours = Number(skill.hours) || 0;
+
+    let matchesDuration = true;
+
+    if (selectedDuration === "Under 2 hours") {
+      matchesDuration = hours < 2;
+    } else if (selectedDuration === "2–5 hours") {
+      matchesDuration = hours >= 2 && hours <= 5;
+    } else if (selectedDuration === "Over 5 hours") {
+      matchesDuration = hours > 5;
+    }
+
+    return (
+      matchesCategory &&
+      matchesSearch &&
+      matchesLevel &&
+      matchesDuration
+    );
   });
-}, [skills, activeCategory, searchTerm]);
+
+  result = [...result];
+
+  if (sortBy === "newest") {
+    result.sort(
+      (a, b) =>
+        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+    );
+  } else if (sortBy === "oldest") {
+    result.sort(
+      (a, b) =>
+        new Date(a.created_at || 0) - new Date(b.created_at || 0)
+    );
+  } else if (sortBy === "shortest") {
+    result.sort(
+      (a, b) => Number(a.hours || 0) - Number(b.hours || 0)
+    );
+  } else if (sortBy === "longest") {
+    result.sort(
+      (a, b) => Number(b.hours || 0) - Number(a.hours || 0)
+    );
+  }
+
+  return result;
+}, [
+  skills,
+  activeCategory,
+  searchTerm,
+  selectedLevel,
+  selectedDuration,
+  sortBy,
+]);
 
 const categories = useMemo(() => {
   const skillCategories = [
@@ -185,11 +240,62 @@ const categories = useMemo(() => {
           </div>
 
           {showFilters && (
-            <div className="explore-filter-panel">
-              <strong>Explore people by category</strong>
-              <p>Select a category below to filter the recommendations.</p>
-            </div>
-          )}
+  <div className="explore-filter-panel">
+    <strong>Advanced Filters</strong>
+
+    <div className="explore-filter-controls">
+      <label>
+        Skill Level
+        <select
+          value={selectedLevel}
+          onChange={(event) => setSelectedLevel(event.target.value)}
+        >
+          <option value="All Levels">All Levels</option>
+          <option value="Beginner">Beginner</option>
+          <option value="Intermediate">Intermediate</option>
+          <option value="Advanced">Advanced</option>
+        </select>
+      </label>
+
+      <label>
+        Duration
+        <select
+          value={selectedDuration}
+          onChange={(event) => setSelectedDuration(event.target.value)}
+        >
+          <option value="All Durations">All Durations</option>
+          <option value="Under 2 hours">Under 2 hours</option>
+          <option value="2–5 hours">2–5 hours</option>
+          <option value="Over 5 hours">Over 5 hours</option>
+        </select>
+      </label>
+
+      <label>
+        Sort By
+        <select
+          value={sortBy}
+          onChange={(event) => setSortBy(event.target.value)}
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="shortest">Shortest Duration</option>
+          <option value="longest">Longest Duration</option>
+        </select>
+      </label>
+
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedLevel("All Levels");
+          setSelectedDuration("All Durations");
+          setSortBy("newest");
+        }}
+      >
+        Clear Filters
+      </button>
+    </div>
+  </div>
+)}
 
           <div className="explore-categories">
             {categories.map((category) => (
@@ -208,7 +314,16 @@ const categories = useMemo(() => {
 
           <div className="explore-section-heading">
             <h2>Recommended for you</h2>
-            <span>Sort by: Most relevant ↓</span>
+            <span>
+              Sort by: {
+                {
+                  newest: "Newest First",
+                  oldest: "Oldest First",
+                  shortest: "Shortest Duration",
+                  longest: "Longest Duration",
+                }[sortBy]
+              } ↓
+            </span>
           </div>
 
           {loading ? (
