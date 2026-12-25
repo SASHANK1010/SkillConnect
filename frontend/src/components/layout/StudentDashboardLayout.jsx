@@ -33,14 +33,25 @@ export default function StudentDashboardLayout({
   }
 
   const menu = [
-    { path: "/dashboard", icon: "⌂", label: "Home" },
-    { path: "/explore", icon: "◎", label: "Explore" },
-    { path: "/explore", icon: "⌕", label: "Find a Skill" },
-    { path: "/requests", icon: "➤", label: "Requests" },
-    { path: "/dashboard", icon: "▱", label: "Messages" },
-    { path: "/dashboard", icon: "▦", label: "Schedule" },
-    { path: "/profile", icon: "♙", label: "Profile" },
-  ];
+  { path: "/dashboard", icon: "⌂", label: "Home" },
+  { path: "/explore", icon: "◎", label: "Explore" },
+  { path: "/explore", icon: "⌕", label: "Find a Skill" },
+
+  ...(user?.role === "teacher" || user?.role === "admin"
+    ? [
+        {
+          path: "/manage-skills",
+          icon: "▤",
+          label: "Manage Skills",
+        },
+      ]
+    : []),
+
+  { path: "/requests", icon: "➤", label: "Requests" },
+  { path: "/dashboard", icon: "▱", label: "Messages" },
+  { path: "/dashboard", icon: "▦", label: "Schedule" },
+  { path: "/profile", icon: "♙", label: "Profile" },
+];
 
   return (
     <div className="student-dashboard">
@@ -107,7 +118,9 @@ export default function StudentDashboardLayout({
             <div>
               <strong>{displayName}</strong>
               <span>
-                {user?.role === "teacher" ? "Teacher" : "Student"}
+                {user?.role
+                    ? user.role.charAt(0).toUpperCase() + user.role.slice(1)
+                    : "Student"}
               </span>
             </div>
           </div>
