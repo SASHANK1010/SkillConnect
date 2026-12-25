@@ -6,6 +6,7 @@ import {
   getRequestById,
   getRequests,
   updateRequest,
+  downloadRequestAttachment,
 } from "../controllers/requestController.js";
 
 import { protect } from "../middleware/authMiddleware.js";
@@ -21,6 +22,7 @@ router.use(protect);
 // Logged-in users can view requests
 router.get("/", getRequests);
 router.get("/:id", getRequestById);
+router.get("/:id/attachment", downloadRequestAttachment);
 
 // Students and admins can create and update requests
 router.post(
