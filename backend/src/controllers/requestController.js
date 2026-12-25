@@ -269,7 +269,31 @@ export async function deleteRequest(req, res) {
       });
     }
 
+    // Delete the request from the database first.
     const request = await removeRequest(id);
+
+    // Remove the associated PDF if one exists.
+    if (existingRequest.attachment_path) {
+      const filename = path.basename(existingRequest.attachment_path);
+
+      if (
+        filename === existingRequest.attachment_path.split("/").pop() &&
+        filename.toLowerCase().endsWith(".pdf")
+      ) {
+        const controllerDirectory = path.dirname(
+          fileURLToPath(import.meta.url),
+        );
+
+        const attachmentDirectory = path.resolve(
+          controllerDirectory,
+          "../../uploads/attachments",
+        );
+
+        const filePath = path.join(attachmentDirectory, filename);
+
+        await removeUploadedFile(filePath);
+      }
+    }
 
     return res.status(200).json({
       message: "Learning request deleted successfully",
