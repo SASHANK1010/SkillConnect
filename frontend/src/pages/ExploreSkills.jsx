@@ -15,17 +15,16 @@ export default function ExploreSkills() {
   const navigation = [
   { label: "Home", icon: "⌂", path: "/dashboard" },
   { label: "Explore", icon: "◎", path: "/explore" },
-  { label: "Find a Skill", icon: "⌕", path: "/explore" },
+  { label: "Find a Skill", icon: "⌕", path: "/find-a-skill" },
 
   ...(user?.role === "teacher" || user?.role === "admin"
     ? [{ label: "Manage Skills", icon: "▤", path: "/manage-skills" }]
     : []),
 
   { label: "Requests", icon: "➤", path: "/requests" },
-  { label: "Messages", icon: "▱", path: "/messages" },
-  { label: "Schedule", icon: "▦", path: "/schedule" },
   { label: "Profile", icon: "♙", path: "/profile" },
 ];
+
   const [skills, setSkills] = useState([]);
 const [loading, setLoading] = useState(true);
 const [error, setError] = useState("");
@@ -170,8 +169,8 @@ const categories = useMemo(() => {
               key={item.label}
               to={item.path}
               className={`explore-nav-link ${
-                item.label === "Explore" ? "active" : ""
-              }`}
+              item.label === "Find a Skill" ? "active" : ""
+            }`}
             >
               <span className="explore-nav-icon">{item.icon}</span>
               {item.label}
