@@ -11,6 +11,7 @@ export default function Layout() {
   const isDashboard =
   pathname === "/dashboard" ||
   pathname === "/explore" ||
+  pathname === "/find-a-skill" ||
   pathname === "/requests" ||
   pathname === "/profile" ||
   pathname === "/manage-skills";
