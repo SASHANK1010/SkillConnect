@@ -60,3 +60,29 @@ export const uploadMaterial = multer({
     fileSize: 10 * 1024 * 1024,
   },
 }).single("material");
+
+const requestAttachmentStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.resolve(__dirname, "../../uploads/attachments"));
+  },
+
+  filename: (req, file, cb) => {
+    cb(null, `${randomUUID()}.pdf`);
+  },
+});
+
+const requestAttachmentFilter = (req, file, cb) => {
+  if (file.mimetype === "application/pdf") {
+    cb(null, true);
+  } else {
+    cb(new Error("Only PDF attachments are allowed."));
+  }
+};
+
+export const uploadRequestAttachment = multer({
+  storage: requestAttachmentStorage,
+  fileFilter: requestAttachmentFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024,
+  },
+}).single("attachment");

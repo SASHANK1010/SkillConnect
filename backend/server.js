@@ -17,7 +17,19 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+app.use(
+  "/uploads",
+  (req, res, next) => {
+    if (req.path.startsWith("/attachments/")) {
+      return res.status(404).json({
+        message: "Attachment not found",
+      });
+    }
+
+    next();
+  },
+  express.static(path.join(__dirname, "uploads")),
+);
 const PORT = process.env.PORT || 8000;
 
 app.use(express.json());

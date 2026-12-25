@@ -125,10 +125,13 @@ async function handleRequestSubmit(event) {
     setRequestLoading(true);
 
     await createRequest({
-      skill,
-      description,
-      preferred_date: requestForm.date,
-    });
+  skill,
+  description,
+  preferred_date: requestForm.date,
+});
+
+const updatedRequests = await getRequests();
+setMyRequests(updatedRequests);
 
     setRequestSuccess(
       `Your request for ${skill} has been saved successfully!`
@@ -174,7 +177,18 @@ async function handleUpdateRequest(event) {
   if (!skill || !description || !editForm.date) {
     setRequestError("Please complete all fields.");
     return;
+    
   }
+  // Check that the selected date is not in the past
+  const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+const selectedDate = new Date(`${editForm.date}T00:00:00`);
+
+if (selectedDate < today) {
+  setRequestError("Please choose today or a future date.");
+  return;
+}
 
   try {
     setActionLoading(true);
@@ -367,8 +381,11 @@ async function handleDeleteRequest(id) {
       </label>
 
       <div className="requests-form-actions">
-        <button type="submit" disabled={requestLoading}>
-            {requestLoading ? "Submitting..." : "Submit Request"}
+        <button
+          type="submit"
+          disabled={requestLoading || actionLoading}
+        >
+          {requestLoading ? "Submitting..." : "Submit Request"}
         </button>
         <button
           type="button"
@@ -453,6 +470,7 @@ async function handleDeleteRequest(id) {
               <input
                 type="date"
                 value={editForm.date}
+                min={new Date().toISOString().split("T")[0]}
                 onChange={(event) =>
                   setEditForm({
                     ...editForm,

@@ -10,8 +10,17 @@ export async function createRequestsTable() {
       description TEXT NOT NULL,
       preferred_date DATE NOT NULL,
       status VARCHAR(30) NOT NULL DEFAULT 'pending',
+      attachment_path TEXT,
+      attachment_name VARCHAR(255),
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
+  `);
+
+  // Add these columns to existing tables without affecting existing records
+  await pool.query(`
+    ALTER TABLE learning_requests
+    ADD COLUMN IF NOT EXISTS attachment_path TEXT,
+    ADD COLUMN IF NOT EXISTS attachment_name VARCHAR(255)
   `);
 }
 
@@ -50,26 +59,44 @@ export async function getRequestById(id) {
 }
 
 // Create a learning request
-export async function createRequest(userId, skill, description, preferredDate) {
+export async function createRequest(
+  userId,
+  skill,
+  description,
+  preferredDate,
+  attachmentPath = null,
+  attachmentName = null,
+) {
   const result = await pool.query(
     `INSERT INTO learning_requests
-     (user_id, skill, description, preferred_date)
-     VALUES ($1, $2, $3, $4)
+     (user_id, skill, description, preferred_date, attachment_path, attachment_name)
+     VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING *`,
-    [userId, skill, description, preferredDate],
+    [userId, skill, description, preferredDate, attachmentPath, attachmentName],
   );
 
   return result.rows[0];
 }
 
 // Update a learning request
-export async function updateRequest(id, skill, description, preferredDate) {
+export async function updateRequest(
+  id,
+  skill,
+  description,
+  preferredDate,
+  attachmentPath = null,
+  attachmentName = null,
+) {
   const result = await pool.query(
     `UPDATE learning_requests
-     SET skill = $1, description = $2, preferred_date = $3
+     SET skill = $1,
+         description = $2,
+         preferred_date = $3,
+         attachment_path = COALESCE($5, attachment_path),
+         attachment_name = COALESCE($6, attachment_name)
      WHERE id = $4
      RETURNING *`,
-    [skill, description, preferredDate, id],
+    [skill, description, preferredDate, id, attachmentPath, attachmentName],
   );
 
   return result.rows[0];
