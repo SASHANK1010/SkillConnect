@@ -61,6 +61,7 @@ const filteredSkills = useMemo(() => {
 
     const matchesSearch =
       skill.title?.toLowerCase().includes(search) ||
+      skill.code?.toLowerCase().includes(search) ||
       skill.category?.toLowerCase().includes(search) ||
       skill.creator_name?.toLowerCase().includes(search) ||
       skill.description?.toLowerCase().includes(search);
