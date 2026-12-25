@@ -251,6 +251,58 @@
   color: #84919a;
   font-size: 12px;
 }
+/* Advanced filter controls */
+.explore-filter-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 15px;
+  margin-top: 18px;
+}
+
+.explore-filter-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #526774;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.explore-filter-controls select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #dce4e9;
+  border-radius: 7px;
+  background: #fff;
+  color: #263b48;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+.explore-filter-controls select:focus {
+  border-color: #07506e;
+}
+
+.explore-filter-controls button {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid #063b59;
+  border-radius: 7px;
+  background: #063b59;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.explore-filter-controls button:hover {
+  background: #e5b943;
+  border-color: #e5b943;
+  color: #063b59;
+}
 
 .explore-categories {
   display: flex;

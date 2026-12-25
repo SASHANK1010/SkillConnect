@@ -1,5 +1,5 @@
 import path from "path";
-import { access } from "fs/promises";
+import { access, unlink } from "fs/promises";
 import { fileURLToPath } from "url";
 
 import {
@@ -18,6 +18,17 @@ function isPastDate(dateValue) {
   today.setUTCHours(0, 0, 0, 0);
 
   return requestedDate < today;
+}
+
+// Remove an uploaded file safely
+async function removeUploadedFile(filePath) {
+  if (!filePath) return;
+
+  try {
+    await unlink(filePath);
+  } catch (error) {
+    console.error("Uploaded file cleanup error:", error);
+  }
 }
 
 // Get all requests
@@ -121,11 +132,14 @@ export async function createRequest(req, res) {
 
 // Update a request
 export async function updateRequest(req, res) {
+  let uploadedFilePath = req.file?.path;
+
   try {
     const id = Number(req.params.id);
     const { skill, description, preferred_date } = req.body;
 
     if (!Number.isInteger(id) || id <= 0) {
+      await removeUploadedFile(uploadedFilePath);
       return res.status(400).json({ message: "Invalid request ID" });
     }
 
@@ -137,11 +151,16 @@ export async function updateRequest(req, res) {
       !preferred_date ||
       Number.isNaN(Date.parse(preferred_date))
     ) {
+      await removeUploadedFile(uploadedFilePath);
+
       return res.status(400).json({
         message: "Skill, description and a valid preferred date are required",
       });
     }
+
     if (isPastDate(preferred_date)) {
+      await removeUploadedFile(uploadedFilePath);
+
       return res.status(400).json({
         message: "Preferred date cannot be in the past",
       });
@@ -150,10 +169,14 @@ export async function updateRequest(req, res) {
     const existingRequest = await findRequestById(id);
 
     if (!existingRequest) {
+      await removeUploadedFile(uploadedFilePath);
+
       return res.status(404).json({ message: "Request not found" });
     }
 
     if (req.user.role === "student" && existingRequest.user_id !== req.userId) {
+      await removeUploadedFile(uploadedFilePath);
+
       return res.status(403).json({
         message: "You can only update your own requests",
       });
@@ -174,12 +197,51 @@ export async function updateRequest(req, res) {
       attachmentName,
     );
 
+    // Delete the previous attachment only after the database update succeeds.
+    if (req.file && existingRequest.attachment_path) {
+      const oldFilename = path.basename(existingRequest.attachment_path);
+
+      if (
+        oldFilename === existingRequest.attachment_path.split("/").pop() &&
+        oldFilename.toLowerCase().endsWith(".pdf")
+      ) {
+        const controllerDirectory = path.dirname(
+          fileURLToPath(import.meta.url),
+        );
+
+        const attachmentDirectory = path.resolve(
+          controllerDirectory,
+          "../../uploads/attachments",
+        );
+
+        const oldFilePath = path.join(attachmentDirectory, oldFilename);
+
+        try {
+          await unlink(oldFilePath);
+        } catch (cleanupError) {
+          console.error("Old attachment cleanup error:", cleanupError);
+        }
+      }
+    }
+
+    uploadedFilePath = null;
+
     return res.status(200).json({
       message: "Learning request updated successfully",
       request,
     });
   } catch (error) {
+    // Remove a newly uploaded file if the database update fails.
+    if (uploadedFilePath) {
+      try {
+        await unlink(uploadedFilePath);
+      } catch (cleanupError) {
+        console.error("New attachment cleanup error:", cleanupError);
+      }
+    }
+
     console.error("Update request error:", error);
+
     return res.status(500).json({
       message: "Failed to update learning request",
     });
@@ -207,7 +269,31 @@ export async function deleteRequest(req, res) {
       });
     }
 
+    // Delete the request from the database first.
     const request = await removeRequest(id);
+
+    // Remove the associated PDF if one exists.
+    if (existingRequest.attachment_path) {
+      const filename = path.basename(existingRequest.attachment_path);
+
+      if (
+        filename === existingRequest.attachment_path.split("/").pop() &&
+        filename.toLowerCase().endsWith(".pdf")
+      ) {
+        const controllerDirectory = path.dirname(
+          fileURLToPath(import.meta.url),
+        );
+
+        const attachmentDirectory = path.resolve(
+          controllerDirectory,
+          "../../uploads/attachments",
+        );
+
+        const filePath = path.join(attachmentDirectory, filename);
+
+        await removeUploadedFile(filePath);
+      }
+    }
 
     return res.status(200).json({
       message: "Learning request deleted successfully",
