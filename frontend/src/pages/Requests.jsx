@@ -296,7 +296,11 @@ async function handleDeleteRequest(id) {
             <div className="requests-avatar">{initials}</div>
             <div>
               <strong>{displayName}</strong>
-              <span>Student</span>
+              <span>
+                {user?.role
+                  ? user.role.charAt(0).toUpperCase() + user.role.slice(1)
+                  : "Student"}
+              </span>
             </div>
           </div>
         </header>
@@ -308,12 +312,15 @@ async function handleDeleteRequest(id) {
                 <h2>What would you like to learn?</h2>
                 <p>Tell the community what support you need.</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowRequestForm(!showRequestForm)}
-              >
-                + &nbsp; Create Request
-              </button>
+
+              {(user?.role === "student" || user?.role === "admin") && (
+                <button
+                  type="button"
+                  onClick={() => setShowRequestForm(!showRequestForm)}
+                >
+                  + &nbsp; Create Request
+                </button>
+              )}
             </section>
 
             {showRequestForm && (
@@ -414,7 +421,13 @@ async function handleDeleteRequest(id) {
 
 <section className="my-requests-section">
   <div className="requests-section-heading">
-    <h2>My Learning Requests</h2>
+    <h2>
+  {user?.role === "teacher"
+    ? "Student Learning Requests"
+    : user?.role === "admin"
+      ? "All Learning Requests"
+      : "My Learning Requests"}
+</h2>
     <span>{myRequests.length} requests</span>
   </div>
 
@@ -496,41 +509,42 @@ async function handleDeleteRequest(id) {
             </div>
           </form>
         ) : (
-          <>
-            <div className="my-request-details">
-              <h3>{request.skill}</h3>
-              <p>{request.description}</p>
+  <>
+    <div className="my-request-details">
+      <h3>{request.skill}</h3>
 
-              <span>
-                Preferred date:{" "}
-                {new Date(request.preferred_date).toLocaleDateString()}
-              </span>
+      <p>{request.description}</p>
 
-              <span className="my-request-status">
-                {request.status}
-              </span>
-            </div>
+      <p>
+        <strong>Preferred date:</strong>{" "}
+        {request.preferred_date
+          ? new Date(request.preferred_date).toLocaleDateString()
+          : "Not specified"}
+      </p>
+    </div>
 
-            <div className="my-request-actions">
-              <button
-                type="button"
-                onClick={() => handleEditClick(request)}
-                disabled={actionLoading}
-              >
-                Edit
-              </button>
+    {(user?.role === "student" || user?.role === "admin") && (
+      <div className="my-request-actions">
+        <button
+          type="button"
+          onClick={() => handleEditClick(request)}
+          disabled={actionLoading}
+        >
+          Edit
+        </button>
 
-              <button
-                type="button"
-                className="my-request-delete"
-                onClick={() => handleDeleteRequest(request.id)}
-                disabled={actionLoading}
-              >
-                Delete
-              </button>
-            </div>
-          </>
-        )}
+        <button
+          type="button"
+          className="my-request-delete"
+          onClick={() => handleDeleteRequest(request.id)}
+          disabled={actionLoading}
+        >
+          Delete
+        </button>
+      </div>
+    )}
+  </>
+)}
       </article>
     ))
   )}
