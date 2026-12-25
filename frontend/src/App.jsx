@@ -14,6 +14,7 @@ import Requests from "./pages/Requests";
 import Profile from "./pages/Profile";
 import RoleRoute from "./routes/RoleRoute";
 import ManageSkills from "./pages/ManageSkills";
+import Explore from "./pages/Explore";
 
 export default function App() {
   return (
@@ -27,7 +28,8 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/students" element={<Students />} />
-          <Route path="/explore" element={<ExploreSkills />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/find-a-skill" element={<ExploreSkills />} />
           <Route path="/requests" element={<Requests />} />
           <Route path="/profile" element={<Profile />} />
 
